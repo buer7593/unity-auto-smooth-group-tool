@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Unity 自动光滑组工具交接说明</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #eef3f9;
+      color: #071536;
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif;
+    }
+
+    .canvas {
+      width: 1600px;
+      height: 1000px;
+      padding: 6px 8px 18px;
+      background: linear-gradient(180deg, #f7fbff 0%, #eef3f9 100%);
+    }
+
+    .hero {
+      height: 150px;
+      border-radius: 16px;
+      background:
+        radial-gradient(circle at 8% 12%, rgba(47, 126, 255, .42), transparent 20%),
+        linear-gradient(135deg, #071c45 0%, #06132f 55%, #030918 100%);
+      color: #fff;
+      display: grid;
+      grid-template-columns: 132px 1fr 382px;
+      align-items: center;
+      padding: 24px 36px;
+      box-shadow: 0 12px 28px rgba(0, 23, 68, .22);
+    }
+
+    .logo {
+      width: 86px;
+      height: 86px;
+      border-radius: 22px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #2e86ff, #54d1ff);
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,.18), 0 12px 20px rgba(34, 132, 255, .28);
+      font-size: 50px;
+      font-weight: 900;
+    }
+
+    h1 {
+      margin: 0 0 16px;
+      font-size: 50px;
+      line-height: 1;
+      letter-spacing: 0;
+      font-weight: 900;
+    }
+
+    .subtitle {
+      font-size: 26px;
+      color: rgba(255,255,255,.9);
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+
+    .status {
+      justify-self: end;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 19px 24px;
+      border-radius: 28px;
+      border: 2px solid rgba(126, 190, 255, .76);
+      background: linear-gradient(180deg, #1d63bf, #104a98);
+      color: #fff;
+      font-size: 27px;
+      font-weight: 900;
+      box-shadow: inset 0 0 18px rgba(255,255,255,.12);
+      white-space: nowrap;
+    }
+
+    .check-ring {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      border: 5px solid #e7f3ff;
+      font-size: 26px;
+      line-height: 1;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 355px 1fr 344px;
+      grid-template-rows: 286px 1fr;
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    .card {
+      border-radius: 18px;
+      background: rgba(255,255,255,.92);
+      border: 1px solid rgba(204, 216, 233, .72);
+      box-shadow: 0 10px 24px rgba(21, 48, 82, .08);
+      padding: 24px 34px;
+    }
+
+    .goal {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .flow {
+      grid-column: 2;
+      grid-row: 1;
+      padding: 26px;
+    }
+
+    .value {
+      grid-column: 3;
+      grid-row: 1;
+      background: linear-gradient(135deg, #fffdfa, #fff8e9);
+      border-color: #ffdc8f;
+    }
+
+    .done {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .loop {
+      grid-column: 2 / span 2;
+      grid-row: 2;
+    }
+
+    .title {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 18px;
+      font-size: 32px;
+      font-weight: 900;
+      color: #061436;
+    }
+
+    .title .icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: #1768d8;
+      font-size: 29px;
+      font-weight: 900;
+      flex: 0 0 auto;
+    }
+
+    .goal p,
+    .value p {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.56;
+      font-weight: 700;
+      color: #111d40;
+    }
+
+    .value p {
+      font-size: 21px;
+      line-height: 1.48;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 32px;
+      align-items: center;
+      padding: 2px 0 0;
+    }
+
+    .step {
+      position: relative;
+      min-height: 178px;
+      border-radius: 12px;
+      color: #fff;
+      text-align: center;
+      padding: 12px 8px 10px;
+      display: grid;
+      grid-template-rows: 44px 55px 1fr;
+      align-items: center;
+      box-shadow: 0 10px 20px rgba(12, 54, 122, .16);
+    }
+
+    .step:not(:last-child)::after {
+      content: "▶";
+      position: absolute;
+      right: -27px;
+      top: 78px;
+      color: #58677d;
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .step:nth-child(1) { background: linear-gradient(180deg, #2678ee, #1765d5); }
+    .step:nth-child(2) { background: linear-gradient(180deg, #24c7df, #1690bf); }
+    .step:nth-child(3) { background: linear-gradient(180deg, #12b6b0, #078287); }
+    .step:nth-child(4) { background: linear-gradient(180deg, #42c33a, #289f25); }
+    .step:nth-child(5) { background: linear-gradient(180deg, #ff9e1d, #f07700); }
+    .step:nth-child(6) { background: linear-gradient(180deg, #7662dc, #5541be); }
+
+    .num {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #fff;
+      color: #1768d8;
+      display: grid;
+      place-items: center;
+      justify-self: center;
+      font-size: 31px;
+      font-weight: 900;
+    }
+
+    .step .pic {
+      font-size: 46px;
+      line-height: 1;
+    }
+
+    .step strong {
+      display: block;
+      font-size: 18px;
+      line-height: 1.3;
+      margin-top: 2px;
+    }
+
+    .step span {
+      display: block;
+      margin-top: 3px;
+      font-size: 14px;
+      line-height: 1.3;
+      font-weight: 700;
+      opacity: .96;
+    }
+
+    .done {
+      padding: 24px 34px 20px;
+    }
+
+    .done .title {
+      margin-bottom: 12px;
+    }
+
+    .done-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .done-list li {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 10px;
+      align-items: start;
+      min-height: 26px;
+      border-bottom: 2px dashed #dbe4ef;
+      font-size: 18px;
+      line-height: 1.15;
+      font-weight: 800;
+      color: #111d40;
+    }
+
+    .done-list li:last-child {
+      border-bottom: 0;
+    }
+
+    .tick {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #1cab4f;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      margin-top: 14px;
+    }
+
+    .feature {
+      min-height: 140px;
+      border-radius: 10px;
+      border: 1.5px solid var(--line);
+      background: linear-gradient(135deg, rgba(255,255,255,.96), var(--tint));
+      padding: 26px 24px;
+      display: grid;
+      grid-template-columns: 78px 1fr;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .feature .ficon {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      background: var(--main);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 39px;
+      font-weight: 900;
+    }
+
+    .feature strong {
+      display: block;
+      font-size: 24px;
+      line-height: 1.24;
+      margin-bottom: 8px;
+      font-weight: 900;
+    }
+
+    .feature span {
+      display: block;
+      font-size: 21px;
+      line-height: 1.35;
+      font-weight: 700;
+      color: #172348;
+    }
+
+    .blue { --main: #2f75db; --line: #8bb9f7; --tint: #f0f6ff; }
+    .cyan { --main: #0aa3a9; --line: #8bd9dc; --tint: #efffff; }
+    .green { --main: #27b53e; --line: #94df9f; --tint: #f1fff3; }
+    .orange { --main: #ff8a00; --line: #ffc77d; --tint: #fff6e8; }
+    .purple { --main: #6250c9; --line: #afa4ee; --tint: #f5f3ff; }
+    .sky { --main: #2d7ed8; --line: #a3cdf4; --tint: #f2f9ff; }
+
+    .star {
+      background: #ffae00 !important;
+    }
+  </style>
+</head>
+<body>
+  <main class="canvas">
+    <section class="hero">
+      <div class="logo">◈</div>
+      <div>
+        <h1>Unity 自动光滑组工具交接说明</h1>
+        <div class="subtitle">模型法线平滑 · 场景对象反查 · 批量处理 · Unity 导入归档</div>
+      </div>
+      <div class="status"><span class="check-ring">✓</span> 交付状态：已完成可用</div>
+    </section>
+
+    <section class="grid">
+      <article class="card goal">
+        <div class="title"><span class="icon">◎</span>项目目标</div>
+        <p>在 Unity 工程中提供自动写光滑组工具，用于快速处理模型边缘过硬、法线不平滑的问题，减少手动调整模型导入设置的时间。</p>
+      </article>
+
+      <article class="card flow">
+        <div class="title"><span class="icon">⌁</span>整体流程</div>
+        <div class="steps">
+          <div class="step"><div class="num">1</div><div class="pic">📁</div><div><strong>安装插件</strong><span>复制 Editor 脚本</span></div></div>
+          <div class="step"><div class="num">2</div><div class="pic">⚙</div><div><strong>打开工具</strong><span>Tools / Xx工具箱</span></div></div>
+          <div class="step"><div class="num">3</div><div class="pic">▣</div><div><strong>选择模型</strong><span>Project 或 Scene</span></div></div>
+          <div class="step"><div class="num">4</div><div class="pic">↻</div><div><strong>刷新预览</strong><span>确认处理数量</span></div></div>
+          <div class="step"><div class="num">5</div><div class="pic">◒</div><div><strong>设置角度</strong><span>默认 60 度</span></div></div>
+          <div class="step"><div class="num">6</div><div class="pic">✓</div><div><strong>应用重导</strong><span>Normals + Tangents</span></div></div>
+        </div>
+      </article>
+
+      <article class="card value">
+        <div class="title"><span class="icon star">★</span>核心价值</div>
+        <p>后续只需要选中模型或场景对象，就可以批量自动处理平滑法线，快速改善模型边缘过硬、表面不顺滑的问题，提升 Unity 资产处理效率。</p>
+      </article>
+
+      <article class="card done">
+        <div class="title"><span class="icon" style="background:#18a84c;">✓</span>目前已完成</div>
+        <ul class="done-list">
+          <li><span class="tick">✓</span><span>Unity 自动光滑组工具开发</span></li>
+          <li><span class="tick">✓</span><span>顶部 Tools 菜单入口接入</span></li>
+          <li><span class="tick">✓</span><span>Xx工具箱菜单路径确认</span></li>
+          <li><span class="tick">✓</span><span>Project 面板模型选择支持</span></li>
+          <li><span class="tick">✓</span><span>文件夹递归批量处理支持</span></li>
+          <li><span class="tick">✓</span><span>Scene / Hierarchy 对象选择支持</span></li>
+          <li><span class="tick">✓</span><span>MeshFilter / SkinnedMeshRenderer 反查</span></li>
+          <li><span class="tick">✓</span><span>平滑角度、法线和切线重算支持</span></li>
+          <li><span class="tick">✓</span><span>安装说明与交接包归档完成</span></li>
+        </ul>
+      </article>
+
+      <article class="card loop">
+        <div class="title"><span class="icon">↻</span>功能闭环</div>
+        <div class="features">
+          <div class="feature blue"><div class="ficon">📄</div><div><strong>插件位置：</strong><span>Assets / Editor / AssetTools</span></div></div>
+          <div class="feature cyan"><div class="ficon">☰</div><div><strong>菜单入口：</strong><span>Tools → Xx工具箱 → 自动写光滑组</span></div></div>
+          <div class="feature green"><div class="ficon">⬡</div><div><strong>处理对象：</strong><span>FBX / OBJ / DAE / Blend 等模型</span></div></div>
+          <div class="feature orange"><div class="ficon">↓</div><div><strong>导入设置：</strong><span>Calculate Normals 自动重算法线</span></div></div>
+          <div class="feature purple"><div class="ficon">◒</div><div><strong>平滑控制：</strong><span>0-180 度角度阈值</span></div></div>
+          <div class="feature sky"><div class="ficon">🔗</div><div><strong>场景反查：</strong><span>从选中对象找到源模型资产</span></div></div>
+        </div>
+      </article>
+    </section>
+  </main>
+</body>
+</html>
